@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1>Notifications</h1><div class="subtitle">All your real-time updates</div></div></div>
+<div class="glass-card">
+  {% for n in notifications %}
+    <div class="d-flex justify-content-between align-items-start py-3" style="border-bottom:1px solid rgba(255,255,255,0.06)">
+      <div><i class="fa-solid fa-bell me-2" style="color:#fcd34d"></i>{{ n.message }}</div>
+      <small class="text-muted-soft">{{ n.created_at|timesince }} ago</small>
+    </div>
+  {% empty %}
+    <div class="text-center text-muted-soft py-4">You have no notifications.</div>
+  {% endfor %}
+</div>
+{% endblock %}

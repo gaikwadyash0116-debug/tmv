@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div>
+    <h1 data-testid="student-dashboard-title">Welcome back, {{ user.name|default:user.username }}</h1>
+    <div class="subtitle">Your AI-curated career feed</div>
+  </div>
+  <div class="user-chip"><div class="avatar">{{ user.name|first|upper|default:user.username|first|upper }}</div><div>{{ user.name|default:user.username }}<br/><span class="text-muted-soft" style="font-size:.75rem">Student</span></div></div>
+</div>
+
+<!-- WELCOME / PROFILE -->
+<div class="welcome-card mb-4" data-testid="welcome-card">
+  <div class="welcome-avatar">{{ user.name|first|upper|default:user.username|first|upper }}</div>
+  <div style="flex:1; min-width:0;">
+    <h3 style="margin:0 0 4px 0;">Welcome, {{ user.name|default:user.username }}</h3>
+    <div class="text-muted-soft mb-2">{{ user.education_level|default:"B.Tech CSE" }} · {{ user.graduation_year|default:"2024" }}</div>
+    <div class="d-flex align-items-center gap-2">
+      <small>Complete Profile</small>
+      <div class="progress flex-grow-1" style="max-width:340px;"><div class="progress-bar" style="width: {{ user.profile_completion }}%"></div></div>
+      <strong>{{ user.profile_completion }}%</strong>
+    </div>
+  </div>
+  <a href="{% url 'student_resume' %}" class="btn-gradient" data-testid="welcome-build-resume-btn"><i class="fa-solid fa-wand-magic-sparkles me-2"></i>Build / Analyze Resume</a>
+</div>
+
+<!-- STATS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#4f7cff,#22d3ee)"><i class="fa-solid fa-paper-plane"></i></div><div class="stat-label">Applications</div><div class="stat-value" data-testid="stat-applications">{{ applications_count }}</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#22d3ee)"><i class="fa-solid fa-star"></i></div><div class="stat-label">Shortlisted</div><div class="stat-value" data-testid="stat-shortlisted">{{ shortlisted_count }}</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#8b5cf6,#ef4444)"><i class="fa-solid fa-gauge-high"></i></div><div class="stat-label">ATS Score</div><div class="stat-value" data-testid="stat-ats">{{ resume.ats_score|default:0 }}%</div></div></div>
+</div>
+
+<!-- TOP MATCHES + SKILL GAP -->
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="glass-card h-100">
+      <div class="section-header">
+        <h3><i class="fa-solid fa-briefcase me-2" style="color:#bfd1ff"></i>Top Job Matches For You</h3>
+        <a href="{% url 'student_jobs' %}" class="btn btn-outline-glass btn-sm" data-testid="view-all-jobs-btn">View All</a>
+      </div>
+      <table class="table-glass" data-testid="top-matches-table">
+        <thead><tr><th>Job</th><th>Company</th><th>Match</th><th></th></tr></thead>
+        <tbody>
+          {% for jm in top_matches %}
+            <tr>
+              <td><strong>{{ jm.job.title }}</strong><br><span class="text-muted-soft" style="font-size:.8rem">{{ jm.job.location }} · {{ jm.job.salary }}</span></td>
+              <td>{{ jm.job.company.company_name }}</td>
+              <td>
+                <span class="{% if jm.match_score >= 85 %}match-high{% elif jm.match_score >= 65 %}match-mid{% else %}match-low{% endif %}">{{ jm.match_score }}% Match</span>
+              </td>
+              <td><a href="{% url 'apply_job' jm.job.id %}" class="btn-gradient" style="padding:6px 12px;font-size:.82rem;" data-testid="apply-btn-{{ jm.job.id }}">Apply</a></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="text-center text-muted-soft py-4">No active jobs yet. Check back soon.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="glass-card h-100" data-testid="skill-gap-card">
+      <div class="section-header">
+        <h3><i class="fa-solid fa-chart-line me-2" style="color:#fcd34d"></i>Skill Gap Analysis</h3>
+        <a href="{% url 'student_skill_gap' %}" class="btn btn-outline-glass btn-sm">View Details</a>
+      </div>
+      <div class="text-muted-soft mb-2" style="font-size:.85rem;">Your Skills</div>
+      <div class="skills-wrap mb-3" data-testid="user-skills-wrap">
+        {% for s in user_skills %}<span class="badge-skill">{{ s }}</span>{% empty %}<span class="text-muted-soft" style="font-size:.85rem;">Upload your resume to detect skills.</span>{% endfor %}
+      </div>
+      <div class="text-muted-soft mb-2" style="font-size:.85rem;">Missing Skills (high demand)</div>
+      <div class="skills-wrap" data-testid="missing-skills-wrap">
+        {% for s in missing_skills %}<span class="badge-skill badge-missing">{{ s }}</span>{% empty %}<span class="text-muted-soft" style="font-size:.85rem;">Great — no critical gaps detected!</span>{% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESUME ENGINE -->
+<div class="glass-card mb-4" data-testid="resume-engine-card">
+  <div class="section-header">
+    <h3><i class="fa-solid fa-microchip me-2" style="color:#bfd1ff"></i>AI Resume Screening Engine</h3>
+    <a href="{% url 'student_resume' %}" class="btn-gradient" style="padding:8px 14px;font-size:.85rem;" data-testid="run-screening-btn"><i class="fa-solid fa-upload me-2"></i>Upload / Update Resume</a>
+  </div>
+  <div class="engine-flow">
+    <div class="engine-step"><div class="icon" style="background:linear-gradient(135deg,#4f7cff,#22d3ee)"><i class="fa-solid fa-upload"></i></div><div><strong>Resume Upload</strong></div></div>
+    <div class="engine-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+    <div class="engine-step"><div class="icon" style="background:linear-gradient(135deg,#10b981,#22d3ee)"><i class="fa-solid fa-magnifying-glass"></i></div><div><strong>Extract Information</strong></div></div>
+    <div class="engine-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+    <div class="engine-step"><div class="icon" style="background:linear-gradient(135deg,#4f7cff,#8b5cf6)"><i class="fa-solid fa-arrows-rotate"></i></div><div><strong>Match Job</strong></div></div>
+    <div class="engine-arrow"><i class="fa-solid fa-arrow-right"></i></div>
+    <div class="engine-step">
+      <div class="radial-score" style="--val: {{ resume.ats_score|default:0 }}"><span class="val">{{ resume.ats_score|default:0 }}%</span></div>
+      <div class="mt-2"><strong>Match Score</strong></div>
+    </div>
+  </div>
+
+  <div class="row g-3 mt-2">
+    <div class="col-md-6">
+      <div style="font-weight:700;color:#bfd1ff;margin-bottom:8px;">Extracted Information</div>
+      <div class="text-muted-soft" style="font-size:.85rem;line-height:1.9;">
+        <div><strong style="color:#fff">Skills:</strong> {{ resume.detected_skills|default:"—" }}</div>
+        <div><strong style="color:#fff">Experience:</strong> {{ resume.experience_years|default:"0" }} Years</div>
+        <div><strong style="color:#fff">Education:</strong> {{ resume.education_level|default:"—" }}</div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div style="font-weight:700;color:#bfd1ff;margin-bottom:8px;">Recommendations</div>
+      <div class="text-muted-soft" style="font-size:.85rem;line-height:1.7;">{{ resume.recommendations|default:"Analyze your resume to receive AI recommendations." }}</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

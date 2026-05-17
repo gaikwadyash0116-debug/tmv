@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="landing-hero">
+  <div class="hero-inner">
+    <div style="display:inline-flex;align-items:center;gap:10px;padding:8px 16px;border-radius:999px;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.14);margin-bottom:18px;">
+      <i class="fa-solid fa-bolt" style="color:#fbbf24"></i>
+      <span style="font-size:.85rem">AI-Powered Recruitment Platform</span>
+    </div>
+    <h1>AI Recruitment & Career Platform</h1>
+    <p class="lead mt-3">Smart Hiring. Better Careers. Match resumes to jobs with AI scoring, skill gap analysis and intelligent shortlisting.</p>
+
+    <div class="role-grid">
+      <a href="{% url 'register' %}?role=company" class="role-card" data-testid="role-company-card">
+        <div class="role-icon" style="background: linear-gradient(135deg, #4f7cff, #22d3ee);"><i class="fa-solid fa-building"></i></div>
+        <h3 style="font-size:1.05rem;margin-bottom:4px;">Companies</h3>
+        <div class="text-muted-soft" style="font-size:.85rem">Post Jobs</div>
+      </a>
+      <a href="{% url 'register' %}?role=student" class="role-card" data-testid="role-student-card">
+        <div class="role-icon" style="background: linear-gradient(135deg, #10b981, #22d3ee);"><i class="fa-solid fa-graduation-cap"></i></div>
+        <h3 style="font-size:1.05rem;margin-bottom:4px;">Students</h3>
+        <div class="text-muted-soft" style="font-size:.85rem">Find Jobs</div>
+      </a>
+      <a href="{% url 'login' %}" class="role-card" data-testid="role-admin-card">
+        <div class="role-icon" style="background: linear-gradient(135deg, #8b5cf6, #ef4444);"><i class="fa-solid fa-user-shield"></i></div>
+        <h3 style="font-size:1.05rem;margin-bottom:4px;">Admin</h3>
+        <div class="text-muted-soft" style="font-size:.85rem">Manage System</div>
+      </a>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-center gap-2 flex-wrap">
+      <a class="btn-gradient" href="{% url 'login' %}" data-testid="landing-login-btn"><i class="fa-solid fa-right-to-bracket me-2"></i>Sign In</a>
+      <a class="btn-outline-glass btn" href="{% url 'register' %}" data-testid="landing-signup-btn"><i class="fa-solid fa-user-plus me-2"></i>Create Account</a>
+    </div>
+
+    <div class="row g-3 mt-5 text-start">
+      <div class="col-md-4"><div class="glass-card"><div class="d-flex align-items-center gap-3"><div style="width:42px;height:42px;border-radius:12px;background:rgba(79,124,255,0.25);display:grid;place-items:center;color:#bfd1ff"><i class="fa-solid fa-file-lines"></i></div><div><div style="font-weight:700">AI Resume Screening</div><div class="text-muted-soft" style="font-size:.85rem">Match Score & Ranking</div></div></div></div></div>
+      <div class="col-md-4"><div class="glass-card"><div class="d-flex align-items-center gap-3"><div style="width:42px;height:42px;border-radius:12px;background:rgba(16,185,129,0.25);display:grid;place-items:center;color:#6ee7b7"><i class="fa-solid fa-graduation-cap"></i></div><div><div style="font-weight:700">Job Matching</div><div class="text-muted-soft" style="font-size:.85rem">Find relevant jobs</div></div></div></div></div>
+      <div class="col-md-4"><div class="glass-card"><div class="d-flex align-items-center gap-3"><div style="width:42px;height:42px;border-radius:12px;background:rgba(245,158,11,0.25);display:grid;place-items:center;color:#fcd34d"><i class="fa-solid fa-chart-line"></i></div><div><div style="font-weight:700">Skill Gap Analysis</div><div class="text-muted-soft" style="font-size:.85rem">Improve your skills</div></div></div></div></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

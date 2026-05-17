@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Bulk Shortlisting{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1>Bulk Shortlisting</h1><div class="subtitle">Select top-ranked candidates and shortlist with one click</div></div></div>
+<div class="glass-card">
+  <form method="post" data-testid="bulk-shortlist-form">
+    {% csrf_token %}
+    <table class="table-glass">
+      <thead><tr><th>Rank</th><th>Candidate</th><th>Job</th><th>Match</th><th>Skills (/50)</th><th>Exp (/30)</th><th>Edu (/20)</th><th>Status</th><th>Pick</th></tr></thead>
+      <tbody>
+        {% for a in applications %}
+          <tr>
+            <td>#{{ forloop.counter }}</td>
+            <td>{{ a.user.name|default:a.user.username }}</td>
+            <td>{{ a.job.title }}</td>
+            <td><span class="{% if a.match_score >= 85 %}match-high{% elif a.match_score >= 65 %}match-mid{% else %}match-low{% endif %}">{{ a.match_score }}%</span></td>
+            <td>{{ a.skills_match }}/50</td>
+            <td>{{ a.experience_score }}/30</td>
+            <td>{{ a.education_score }}/20</td>
+            <td><span class="badge-status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+            <td><input type="checkbox" name="app_ids" value="{{ a.id }}" class="form-check-input" data-testid="pick-{{ a.id }}"/></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <button class="btn-gradient mt-3" data-testid="bulk-shortlist-btn"><i class="fa-solid fa-star me-2"></i>Shortlist Selected</button>
+  </form>
+</div>
+{% endblock %}

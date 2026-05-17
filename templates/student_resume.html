@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+
+{% block title %}
+Resume Analyzer
+{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+    <div>
+        <h1>AI Resume Analyzer</h1>
+
+        <div class="subtitle">
+            Upload your resume or paste resume text —
+            AI extracts skills, scores ATS readiness
+            and identifies missing skills.
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <!-- LEFT SIDE -->
+    <div class="col-lg-7">
+
+        <div class="glass-card">
+
+            <form method="post"
+                  enctype="multipart/form-data"
+                  data-testid="resume-form">
+
+                {% csrf_token %}
+
+                <!-- FILE UPLOAD -->
+                <label class="form-label">
+                    Upload Resume (PDF / DOC / DOCX)
+                </label>
+
+                <input
+                    type="file"
+                    name="resume_file"
+                    class="form-control mb-3"
+                    accept=".pdf,.doc,.docx"
+                >
+
+                {% if resume.resume_file %}
+                <div class="mb-3">
+
+                    <a
+                        href="{{ resume.resume_file.url }}"
+                        target="_blank"
+                        class="btn btn-outline-light btn-sm"
+                    >
+                        <i class="fa-solid fa-file-arrow-down me-2"></i>
+                        View Uploaded Resume
+                    </a>
+
+                </div>
+                {% endif %}
+
+                <!-- TEXT AREA -->
+                <label class="form-label">
+                    Resume Text
+                </label>
+
+                <textarea
+                    name="resume_text"
+                    rows="14"
+                    class="form-control"
+                    placeholder="Paste your resume here including skills, experience and education..."
+                    data-testid="resume-textarea"
+                >{{ resume.raw_text }}</textarea>
+                {% if resume.resume_file %}
+                
+                <div class="alert alert-success mt-3">
+
+                     <i class="fa-solid fa-circle-check me-2"></i>
+
+                             Resume Uploaded:
+                        <strong>
+                    {{ resume.resume_file.name }}
+                </strong>
+
+                 </div>
+                 {% endif %}
+
+                <!-- BUTTON -->
+                <button
+                    type="submit"
+                    class="btn-gradient mt-3"
+                    data-testid="analyze-resume-btn"
+                >
+                    <i class="fa-solid fa-wand-magic-sparkles me-2"></i>
+                    Analyze Resume
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+    <div class="col-lg-5">
+
+        <div class="glass-card">
+
+            <h3 style="font-size:1.05rem;">
+                Current Analysis
+            </h3>
+
+            <!-- ATS SCORE -->
+            <div
+                class="radial-score mb-3"
+                style="--val: {{ resume.ats_score }}"
+            >
+                <span class="val">
+                    {{ resume.ats_score }}%
+                </span>
+            </div>
+
+            <div
+                class="text-muted-soft"
+                style="font-size:.85rem;line-height:1.8"
+            >
+
+                <!-- SKILLS -->
+                <div>
+                    <strong style="color:#fff">
+                        Detected Skills:
+                    </strong>
+                </div>
+
+                <div class="skills-wrap mb-2">
+
+                    {% for s in resume.detected_skills_list %}
+                        <span class="badge-skill">
+                            {{ s }}
+                        </span>
+                    {% empty %}
+                        <span>—</span>
+                    {% endfor %}
+
+                </div>
+
+                <!-- EXPERIENCE -->
+                <div>
+                    <strong style="color:#fff">
+                        Experience:
+                    </strong>
+
+                    {{ resume.experience_years }} years
+                </div>
+
+                <!-- EDUCATION -->
+                <div>
+
+                    <strong style="color:#fff">
+                        Education:
+                    </strong>
+
+                    {{ resume.education_level|default:"—" }}
+
+                </div>
+
+                <!-- RECOMMENDATIONS -->
+                <div class="mt-2">
+
+                    <strong style="color:#fff">
+                        Recommendations:
+                    </strong>
+
+                    {{ resume.recommendations|default:"—" }}
+
+                </div>
+
+                <!-- MISSING SKILLS -->
+                <div class="mt-3">
+
+                    <strong style="color:#fff">
+                        Missing Skills:
+                    </strong>
+
+                </div>
+
+                <div class="skills-wrap">
+
+                    {% for s in resume.missing_skills_list %}
+                        <span class="badge-skill">
+                            {{ s }}
+                        </span>
+                    {% empty %}
+                        <span>—</span>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

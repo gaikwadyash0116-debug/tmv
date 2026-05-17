@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Skill Gap{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1>Skill Gap Analysis</h1><div class="subtitle">What you have vs what's in demand</div></div></div>
+<div class="row g-3">
+  <div class="col-md-6"><div class="glass-card h-100">
+    <h3 style="font-size:1.05rem; color:#6ee7b7"><i class="fa-solid fa-check me-2"></i>Your Skills</h3>
+    <div class="skills-wrap mt-3" data-testid="your-skills-block">
+      {% for s in resume.detected_skills_list %}<span class="badge-skill">{{ s }}</span>{% empty %}<span class="text-muted-soft">Analyze your resume first.</span>{% endfor %}
+    </div>
+  </div></div>
+  <div class="col-md-6"><div class="glass-card h-100">
+    <h3 style="font-size:1.05rem; color:#fca5a5"><i class="fa-solid fa-triangle-exclamation me-2"></i>Missing Skills</h3>
+    <div class="skills-wrap mt-3" data-testid="missing-skills-block">
+      {% for s in resume.missing_skills_list %}<span class="badge-skill badge-missing">{{ s }}</span>{% empty %}<span class="text-muted-soft">No critical gaps detected.</span>{% endfor %}
+    </div>
+  </div></div>
+</div>
+<div class="glass-card mt-3">
+  <h3 style="font-size:1.05rem;">AI Recommendations</h3>
+  <p class="text-muted-soft mb-0">{{ resume.recommendations|default:"Analyze your resume to receive personalized recommendations." }}</p>
+</div>
+{% endblock %}

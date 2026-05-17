@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1 data-testid="admin-dashboard-title">Admin Dashboard</h1><div class="subtitle">Platform overview</div></div></div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#4f7cff,#22d3ee)"><i class="fa-solid fa-user"></i></div><div class="stat-label">Total Users</div><div class="stat-value" data-testid="stat-total-users">{{ total_users }}</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#22d3ee)"><i class="fa-solid fa-building"></i></div><div class="stat-label">Total Companies</div><div class="stat-value" data-testid="stat-total-companies">{{ total_companies }}</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#8b5cf6,#4f7cff)"><i class="fa-solid fa-briefcase"></i></div><div class="stat-label">Total Jobs</div><div class="stat-value" data-testid="stat-total-jobs">{{ total_jobs }}</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#f59e0b,#ef4444)"><i class="fa-solid fa-circle-check"></i></div><div class="stat-label">Successful Hires</div><div class="stat-value" data-testid="stat-hires">{{ successful_hires }}</div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><div class="glass-card h-100">
+    <div class="section-header"><h3><i class="fa-solid fa-chart-line me-2" style="color:#bfd1ff"></i>Applications Overview</h3></div>
+    <canvas id="appsChart" height="110" data-testid="apps-chart"></canvas>
+  </div></div>
+  <div class="col-lg-4"><div class="glass-card h-100">
+    <div class="section-header"><h3><i class="fa-solid fa-building me-2" style="color:#6ee7b7"></i>Recent Companies</h3></div>
+    {% for c in recent_companies %}
+      <div class="d-flex align-items-center justify-content-between py-2" style="border-bottom:1px solid rgba(255,255,255,0.06)">
+        <div><div style="font-weight:700">{{ c.company_name }}</div><div class="text-muted-soft" style="font-size:.8rem">posted {{ c.jobs_count }} job{{ c.jobs_count|pluralize }}</div></div>
+        <i class="fa-solid fa-building text-muted-soft"></i>
+      </div>
+    {% empty %}<div class="text-muted-soft py-3 text-center">No companies yet.</div>{% endfor %}
+  </div></div>
+</div>
+
+<div class="glass-card">
+  <div class="section-header">
+    <h3><i class="fa-solid fa-list-check me-2" style="color:#fcd34d"></i>Shortlisting Rank Grid</h3>
+    <a href="{% url 'admin_shortlist' %}" class="btn-gradient" style="padding:8px 14px;font-size:.85rem" data-testid="open-shortlist-btn">Open Shortlist Tool</a>
+  </div>
+  <table class="table-glass" data-testid="rank-table">
+    <thead><tr><th>Rank</th><th>Candidate</th><th>Job</th><th>Match Score</th><th>Skills (/50)</th><th>Experience (/30)</th><th>Education (/20)</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for a in ranked_candidates %}
+        <tr>
+          <td><strong>#{{ forloop.counter }}</strong></td>
+          <td>{{ a.user.name|default:a.user.username }}</td>
+          <td>{{ a.job.title }} <span class="text-muted-soft" style="font-size:.78rem">({{ a.job.company.company_name }})</span></td>
+          <td><span class="{% if a.match_score >= 85 %}match-high{% elif a.match_score >= 65 %}match-mid{% else %}match-low{% endif %}">{{ a.match_score }}%</span></td>
+          <td>{{ a.skills_match }}/50</td>
+          <td>{{ a.experience_score }}/30</td>
+          <td>{{ a.education_score }}/20</td>
+          <td><span class="badge-status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+        </tr>
+      {% empty %}<tr><td colspan="8" class="text-center text-muted-soft py-4">No applications to rank yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function loadChart() {
+  try {
+    const res = await fetch("{% url 'applications_chart_data' %}", { credentials: 'same-origin' });
+    const data = await res.json();
+    const ctx = document.getElementById('appsChart').getContext('2d');
+    const grad = ctx.createLinearGradient(0, 0, 0, 240);
+    grad.addColorStop(0, 'rgba(79,124,255,0.5)');
+    grad.addColorStop(1, 'rgba(79,124,255,0)');
+    new Chart(ctx, {
+      type: 'line',
+      data: { labels: data.labels, datasets: [{
+        label: 'Applications', data: data.data,
+        borderColor: '#4f7cff', backgroundColor: grad,
+        fill: true, tension: 0.35, pointRadius: 4, pointBackgroundColor: '#fff', pointBorderColor: '#4f7cff', pointBorderWidth: 2,
+      }] },
+      options: {
+        plugins: { legend: { labels: { color: '#cbd5e1' } } },
+        scales: {
+          x: { ticks: { color: '#a5b1d6' }, grid: { color: 'rgba(255,255,255,0.06)' } },
+          y: { ticks: { color: '#a5b1d6' }, grid: { color: 'rgba(255,255,255,0.06)' }, beginAtZero: true }
+        }
+      }
+    });
+  } catch(e) { console.error(e); }
+}
+loadChart();
+</script>
+{% endblock %}

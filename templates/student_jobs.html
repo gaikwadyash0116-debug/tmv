@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Job Matches{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1>Job Matches</h1><div class="subtitle">Ranked by your AI compatibility score</div></div></div>
+
+<div class="glass-card">
+  <table class="table-glass" data-testid="jobs-match-table">
+    <thead><tr><th>#</th><th>Job</th><th>Company</th><th>Match</th><th>Skills</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for jm in job_matches %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td><strong>{{ jm.job.title }}</strong><br><span class="text-muted-soft" style="font-size:.8rem">{{ jm.job.location }} · {{ jm.job.salary }}</span></td>
+          <td>{{ jm.job.company.company_name }}</td>
+          <td><span class="{% if jm.match_score >= 85 %}match-high{% elif jm.match_score >= 65 %}match-mid{% else %}match-low{% endif %}">{{ jm.match_score }}%</span></td>
+          <td>{% for s in jm.job.skills_list %}<span class="badge-skill">{{ s }}</span>{% endfor %}</td>
+          <td>
+            {% if jm.applied %}
+              <span class="badge-status-applied">Applied</span>
+            {% else %}
+              <a href="{% url 'apply_job' jm.job.id %}" class="btn-gradient" style="padding:6px 12px;font-size:.82rem" data-testid="apply-btn-{{ jm.job.id }}">Apply</a>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}<tr><td colspan="6" class="text-center text-muted-soft py-4">No matches yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

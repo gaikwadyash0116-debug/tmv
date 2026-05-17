@@ -1,0 +1,33 @@
+{% load static %}
+<aside class="sidebar" data-testid="sidebar">
+  <div class="brand">
+    <div class="brand-icon"><i class="fa-solid fa-bolt"></i></div>
+    <div>Career Match<br/><span class="text-muted-soft" style="font-weight:500;font-size:.78rem">Hub</span></div>
+  </div>
+
+  <nav>
+    {% if user.role == 'student' %}
+      <a href="{% url 'student_dashboard' %}" class="{% if request.resolver_match.url_name == 'student_dashboard' %}active{% endif %}" data-testid="nav-student-dashboard"><i class="fa-solid fa-grip"></i> Dashboard</a>
+      <a href="{% url 'student_resume' %}" class="{% if request.resolver_match.url_name == 'student_resume' %}active{% endif %}" data-testid="nav-student-resume"><i class="fa-solid fa-file-lines"></i> Resume Builder</a>
+      <a href="{% url 'student_jobs' %}" class="{% if request.resolver_match.url_name == 'student_jobs' %}active{% endif %}" data-testid="nav-student-jobs"><i class="fa-solid fa-briefcase"></i> Job Matches</a>
+      <a href="{% url 'student_applications' %}" class="{% if request.resolver_match.url_name == 'student_applications' %}active{% endif %}" data-testid="nav-student-applications"><i class="fa-solid fa-paper-plane"></i> My Applications</a>
+      <a href="{% url 'student_skill_gap' %}" class="{% if request.resolver_match.url_name == 'student_skill_gap' %}active{% endif %}" data-testid="nav-student-skill-gap"><i class="fa-solid fa-chart-line"></i> Skill Gap</a>
+    {% elif user.role == 'company' %}
+      <a href="{% url 'company_dashboard' %}" class="{% if request.resolver_match.url_name == 'company_dashboard' %}active{% endif %}" data-testid="nav-company-dashboard"><i class="fa-solid fa-grip"></i> Dashboard</a>
+      <a href="{% url 'company_dashboard' %}" data-testid="nav-company-jobs"><i class="fa-solid fa-briefcase"></i> Jobs</a>
+      <a href="{% url 'company_applications' %}" class="{% if request.resolver_match.url_name == 'company_applications' %}active{% endif %}" data-testid="nav-company-applications"><i class="fa-solid fa-users"></i> Applications</a>
+      <a href="{% url 'company_applications' %}?filter=shortlisted" data-testid="nav-company-shortlisted"><i class="fa-solid fa-star"></i> Shortlisted</a>
+      <a href="{% url 'company_applications' %}?filter=selected" data-testid="nav-company-selected"><i class="fa-solid fa-circle-check"></i> Selected</a>
+      <a href="{% url 'company_profile' %}" class="{% if request.resolver_match.url_name == 'company_profile' %}active{% endif %}" data-testid="nav-company-profile"><i class="fa-solid fa-building"></i> Company Profile</a>
+    {% elif user.role == 'admin' or user.is_superuser %}
+      <a href="{% url 'admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" data-testid="nav-admin-dashboard"><i class="fa-solid fa-grip"></i> Dashboard</a>
+      <a href="{% url 'admin_shortlist' %}" class="{% if request.resolver_match.url_name == 'admin_shortlist' %}active{% endif %}" data-testid="nav-admin-shortlist"><i class="fa-solid fa-list-check"></i> Shortlisting</a>
+      <a href="/api/django-admin/" data-testid="nav-django-admin"><i class="fa-solid fa-screwdriver-wrench"></i> Django Admin</a>
+    {% endif %}
+    <a href="{% url 'notifications' %}" data-testid="nav-notifications">
+      <i class="fa-solid fa-bell"></i> Notifications
+      {% if nav_unread_count %}<span class="badge bg-danger ms-auto">{{ nav_unread_count }}</span>{% endif %}
+    </a>
+    <a href="{% url 'logout' %}" data-testid="nav-logout"><i class="fa-solid fa-arrow-right-from-bracket"></i> Logout</a>
+  </nav>
+</aside>

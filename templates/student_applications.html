@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}My Applications{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1>My Applications</h1><div class="subtitle">Status of all your job applications</div></div></div>
+
+<div class="glass-card">
+  <table class="table-glass" data-testid="applications-table">
+    <thead><tr><th>Job</th><th>Company</th><th>Applied</th><th>Match</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for a in applications %}
+        <tr>
+          <td><strong>{{ a.job.title }}</strong><br><span class="text-muted-soft" style="font-size:.8rem">{{ a.job.location }}</span></td>
+          <td>{{ a.job.company.company_name }}</td>
+          <td>{{ a.applied_at|date:"d M Y" }}</td>
+          <td><span class="{% if a.match_score >= 85 %}match-high{% elif a.match_score >= 65 %}match-mid{% else %}match-low{% endif %}">{{ a.match_score }}%</span></td>
+          <td><span class="badge-status-{{ a.status }}">{{ a.get_status_display }}</span></td>
+        </tr>
+      {% empty %}<tr><td colspan="5" class="text-center text-muted-soft py-4">You haven't applied to any jobs yet.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
