@@ -1,27 +1,56 @@
 {% extends "base.html" %}
+
 {% block title %}Applications{% endblock %}
+
 {% block content %}
-<div class="topbar"><div><h1>All Applications</h1><div class="subtitle">Ranked by AI match score</div></div></div>
+
+<div class="topbar">
+  <div>
+    <h1>Applications</h1>
+    <div class="subtitle">
+      All candidate applications
+    </div>
+  </div>
+</div>
+
 <div class="glass-card">
-  <table class="table-glass" data-testid="company-apps-table">
-    <thead><tr><th>Candidate</th><th>Job</th><th>Match</th><th>Skills</th><th>Experience</th><th>Status</th><th>Action</th></tr></thead>
-    <tbody>
-      {% for app in applications %}
+  <div class="table-responsive">
+    <table class="table-glass">
+      <thead>
         <tr>
-          <td><strong>{{ app.user.name|default:app.user.username }}</strong></td>
+          <th>Student</th>
+          <th>Job</th>
+          <th>Match</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for app in applications %}
+        <tr>
+          <td>{{ app.user.username }}</td>
           <td>{{ app.job.title }}</td>
-          <td><span class="{% if app.match_score >= 85 %}match-high{% elif app.match_score >= 65 %}match-mid{% else %}match-low{% endif %}">{{ app.match_score }}%</span></td>
-          <td>{% for s in app.user.resume.detected_skills_list|slice:":4" %}<span class="badge-skill">{{ s }}</span>{% endfor %}</td>
-          <td>{{ app.user.resume.experience_years }} yrs</td>
-          <td><span class="badge-status-{{ app.status }}">{{ app.get_status_display }}</span></td>
-          <td class="d-flex gap-1">
-            <a href="{% url 'update_application_status' app.id 'shortlisted' %}" class="btn btn-outline-glass btn-sm">Shortlist</a>
-            <a href="{% url 'update_application_status' app.id 'selected' %}" class="btn-gradient" style="padding:6px 10px;font-size:.78rem">Select</a>
-            <a href="{% url 'update_application_status' app.id 'rejected' %}" class="btn btn-outline-glass btn-sm">Reject</a>
+
+          <td>
+            <span class="match-high">
+              {{ app.match_score }}%
+            </span>
+          </td>
+
+          <td>
+            {{ app.status }}
           </td>
         </tr>
-      {% empty %}<tr><td colspan="7" class="text-center text-muted-soft py-4">No applications yet.</td></tr>{% endfor %}
-    </tbody>
-  </table>
+        {% empty %}
+        <tr>
+          <td colspan="4">
+            No applications found.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
 </div>
+
 {% endblock %}

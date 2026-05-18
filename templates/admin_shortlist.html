@@ -1,29 +1,139 @@
 {% extends "base.html" %}
-{% block title %}Bulk Shortlisting{% endblock %}
+
+{% block title %}Admin Shortlist{% endblock %}
+
 {% block content %}
-<div class="topbar"><div><h1>Bulk Shortlisting</h1><div class="subtitle">Select top-ranked candidates and shortlist with one click</div></div></div>
-<div class="glass-card">
-  <form method="post" data-testid="bulk-shortlist-form">
-    {% csrf_token %}
-    <table class="table-glass">
-      <thead><tr><th>Rank</th><th>Candidate</th><th>Job</th><th>Match</th><th>Skills (/50)</th><th>Exp (/30)</th><th>Edu (/20)</th><th>Status</th><th>Pick</th></tr></thead>
-      <tbody>
-        {% for a in applications %}
-          <tr>
-            <td>#{{ forloop.counter }}</td>
-            <td>{{ a.user.name|default:a.user.username }}</td>
-            <td>{{ a.job.title }}</td>
-            <td><span class="{% if a.match_score >= 85 %}match-high{% elif a.match_score >= 65 %}match-mid{% else %}match-low{% endif %}">{{ a.match_score }}%</span></td>
-            <td>{{ a.skills_match }}/50</td>
-            <td>{{ a.experience_score }}/30</td>
-            <td>{{ a.education_score }}/20</td>
-            <td><span class="badge-status-{{ a.status }}">{{ a.get_status_display }}</span></td>
-            <td><input type="checkbox" name="app_ids" value="{{ a.id }}" class="form-check-input" data-testid="pick-{{ a.id }}"/></td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    <button class="btn-gradient mt-3" data-testid="bulk-shortlist-btn"><i class="fa-solid fa-star me-2"></i>Shortlist Selected</button>
-  </form>
+
+<div class="topbar">
+  <div>
+    <h1>Student Applications</h1>
+    <div class="subtitle">
+      Admin candidate management panel
+    </div>
+  </div>
 </div>
+
+<div class="glass-card">
+
+  <table class="table-glass">
+
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Email</th>
+        <th>Job</th>
+        <th>Match</th>
+        <th>Status</th>
+        <th>Resume</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+
+      {% for app in applications %}
+
+      <tr>
+
+        <td>
+          {{ app.user.username }}
+        </td>
+
+        <td>
+          {{ app.user.email }}
+        </td>
+
+        <td>
+          {{ app.job.title }}
+        </td>
+
+        <td class="match-high">
+          {{ app.match_score }}%
+        </td>
+
+        <td>
+
+          {% if app.status == "shortlisted" %}
+            <span class="badge-status-shortlisted">
+              Shortlisted
+            </span>
+
+          {% elif app.status == "selected" %}
+            <span class="badge-status-selected">
+              Selected
+            </span>
+
+          {% elif app.status == "rejected" %}
+            <span class="badge-status-rejected">
+              Rejected
+            </span>
+
+          {% else %}
+            <span class="badge-status-applied">
+              Applied
+            </span>
+          {% endif %}
+
+        </td>
+
+   
+           
+        <td>
+
+          {% if app.user.resume %}
+
+         <a href="{{ app.user.resume.url }}"
+            target="_blank"
+            class="btn btn-sm btn-outline-light">
+
+              View Resume
+
+         </a>
+
+         {% else %}
+
+          <span class="text-muted">
+            No Resume
+            </span>
+
+           {% endif %}
+
+        </td>
+`
+
+        <td>
+
+          <a href="{% url 'update_application_status' app.id 'shortlisted' %}"
+             class="btn btn-sm btn-warning">
+
+             Shortlist
+
+          </a>
+
+          <a href="{% url 'update_application_status' app.id 'selected' %}"
+             class="btn btn-sm btn-success">
+
+             Select
+
+          </a>
+
+          <a href="{% url 'update_application_status' app.id 'rejected' %}"
+             class="btn btn-sm btn-danger">
+
+             Reject
+
+          </a>
+
+        </td>
+
+      </tr>
+
+      {% endfor %}
+
+    </tbody>
+
+  </table>
+
+</div>
+
 {% endblock %}

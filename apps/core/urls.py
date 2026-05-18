@@ -19,10 +19,13 @@ urlpatterns = [
     # Company
     path("company/", views.company_dashboard, name="company_dashboard"),
     path("company/job/new/", views.job_create, name="job_create"),
+    # path("company/job/new/", views.job_create, name="job_post"),
     path("company/job/<int:job_id>/close/", views.job_close, name="job_close"),
     path("company/applications/", views.company_applications, name="company_applications"),
     path("company/shortlist/<int:app_id>/<str:new_status>/", views.update_application_status, name="update_application_status"),
     path("company/profile/", views.company_profile_view, name="company_profile"),
+    path( "company/shortlisted/",views.shortlisted_students,name="shortlisted_students"),
+    path( "company/selected/",views.selected_students,name="selected_students"),
 
     # Admin
     path("admin-panel/", views.admin_dashboard, name="admin_dashboard"),

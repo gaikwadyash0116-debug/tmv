@@ -1,62 +1,24 @@
 {% extends "base.html" %}
+
 {% block title %}Company Dashboard{% endblock %}
+
 {% block content %}
+
 <div class="topbar">
   <div>
-    <h1 data-testid="company-dashboard-title">{{ profile.company_name }}</h1>
-    <div class="subtitle">{{ profile.industry|default:"Recruiter Dashboard" }} · {{ profile.location }}</div>
+    <h1>{{ profile.company_name }}</h1>
+    <div class="subtitle">
+      {{ profile.industry }} · {{ profile.location }}
+    </div>
   </div>
-  <a href="{% url 'job_create' %}" class="btn-gradient" data-testid="post-new-job-btn"><i class="fa-solid fa-plus me-2"></i>Post New Job</a>
-</div>
-
-<div class="row g-3 mb-4">
-  <div class="col-md-4"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#4f7cff,#22d3ee)"><i class="fa-solid fa-briefcase"></i></div><div class="stat-label">Active Jobs</div><div class="stat-value" data-testid="stat-active-jobs">{{ total_active }}</div></div></div>
-  <div class="col-md-4"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#10b981,#22d3ee)"><i class="fa-solid fa-users"></i></div><div class="stat-label">Applicants</div><div class="stat-value" data-testid="stat-applicants">{{ total_applicants }}</div></div></div>
-  <div class="col-md-4"><div class="stat-card"><div class="stat-icon" style="background:linear-gradient(135deg,#8b5cf6,#ef4444)"><i class="fa-solid fa-star"></i></div><div class="stat-label">Shortlisted</div><div class="stat-value" data-testid="stat-shortlisted-count">{{ shortlisted|length }}</div></div></div>
-</div>
-
-<div class="glass-card mb-4">
-  <div class="section-header">
-    <h3><i class="fa-solid fa-briefcase me-2" style="color:#bfd1ff"></i>Job Postings</h3>
-    <a href="{% url 'job_create' %}" class="btn-gradient" style="padding:8px 14px;font-size:.85rem" data-testid="post-new-job-btn-2"><i class="fa-solid fa-plus me-2"></i>Post New Job</a>
-  </div>
-  <table class="table-glass" data-testid="jobs-table">
-    <thead><tr><th>Job Title</th><th>Applicants</th><th>Shortlisted</th><th>Status</th><th>Action</th></tr></thead>
-    <tbody>
-      {% for job in jobs %}
-        <tr>
-          <td><strong>{{ job.title }}</strong><br/><span class="text-muted-soft" style="font-size:.8rem">{{ job.location }} · {{ job.salary }}</span></td>
-          <td>{{ job.applicants }}</td>
-          <td>{{ job.shortlisted }}</td>
-          <td><span class="badge-status-{{ job.status }}">{{ job.get_status_display }}</span></td>
-          <td><a href="{% url 'job_close' job.id %}" class="btn btn-outline-glass btn-sm" data-testid="toggle-status-{{ job.id }}">{% if job.status == 'active' %}Close{% else %}Reopen{% endif %}</a></td>
-        </tr>
-      {% empty %}<tr><td colspan="5" class="text-center text-muted-soft py-4">No jobs yet. Post your first job!</td></tr>{% endfor %}
-    </tbody>
-  </table>
 </div>
 
 <div class="glass-card">
-  <div class="section-header">
-    <h3><i class="fa-solid fa-star me-2" style="color:#fcd34d"></i>Shortlisted Candidates</h3>
-    <a href="{% url 'company_applications' %}" class="btn btn-outline-glass btn-sm" data-testid="view-all-candidates-btn">View All</a>
-  </div>
-  <table class="table-glass" data-testid="shortlisted-table">
-    <thead><tr><th>Candidate</th><th>Job</th><th>Match Score</th><th>Skills</th><th>Action</th></tr></thead>
-    <tbody>
-      {% for app in shortlisted %}
-        <tr>
-          <td><strong>{{ app.user.name|default:app.user.username }}</strong><br/><span class="text-muted-soft" style="font-size:.8rem">{{ app.user.education_level }}</span></td>
-          <td>{{ app.job.title }}</td>
-          <td><span class="{% if app.match_score >= 85 %}match-high{% elif app.match_score >= 65 %}match-mid{% else %}match-low{% endif %}">{{ app.match_score }}%</span></td>
-          <td>{% for s in app.user.resume.detected_skills_list|slice:":4" %}<span class="badge-skill">{{ s }}</span>{% endfor %}</td>
-          <td class="d-flex gap-1">
-            <a href="{% url 'update_application_status' app.id 'selected' %}" class="btn-gradient" style="padding:6px 10px;font-size:.78rem" data-testid="select-{{ app.id }}">Select</a>
-            <a href="{% url 'update_application_status' app.id 'rejected' %}" class="btn btn-outline-glass btn-sm" data-testid="reject-{{ app.id }}">Reject</a>
-          </td>
-        </tr>
-      {% empty %}<tr><td colspan="5" class="text-center text-muted-soft py-4">No shortlisted candidates yet.</td></tr>{% endfor %}
-    </tbody>
-  </table>
+  <h3>Welcome Company Dashboard</h3>
+
+  <p class="text-muted-soft">
+    Manage jobs, applications and shortlisted students using sidebar menu.
+  </p>
 </div>
+
 {% endblock %}

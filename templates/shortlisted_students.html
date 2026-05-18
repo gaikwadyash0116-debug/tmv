@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Shortlisted Students{% endblock %}
+
+{% block content %}
+
+<div class="topbar">
+  <div>
+    <h1>Shortlisted Students</h1>
+    <div class="subtitle">All shortlisted candidates</div>
+  </div>
+</div>
+
+<div class="glass-card">
+  <table class="table-glass">
+    <thead>
+      <tr>
+        <th>Student</th>
+        <th>Job</th>
+        <th>Match</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      {% for app in applications %}
+      <tr>
+        <td>{{ app.user.username }}</td>
+        <td>{{ app.job.title }}</td>
+        <td class="match-high">{{ app.match_score }}%</td>
+        <td>
+          <span class="badge-status-shortlisted">
+            {{ app.status }}
+          </span>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4">No shortlisted students found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% endblock %}

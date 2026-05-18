@@ -7,7 +7,8 @@ from django.db.models import Count, Q
 from django.utils import timezone
 import pdfplumber
 import docx
-from urllib3 import request
+import requests
+# from urllib3 import request
 from docx import Document
 from datetime import datetime, timedelta
 
@@ -256,109 +257,6 @@ def student_resume(request):
     )
 
 
-
-# @login_required(login_url="/api/login/")
-# def student_resume(request):
-
-#     if not _require_role(request.user, "student"):
-#         return HttpResponseForbidden()
-
-#     resume, _ = ResumeAnalysis.objects.get_or_create(user=request.user)
-
-#     if request.method == "POST":
-
-#         text = request.POST.get("resume_text", "").strip()
-#         resume_file = request.FILES.get("resume_file")
-
-#         # # Save uploaded file
-#         # if resume_file:
-#         #     resume.resume_file = resume_file
-        
-#         # Save uploaded file
-#         if resume_file:
-#                 resume.resume_file = resume_file
-#                 resume.save()
-
-#         # If resume text entered
-#         if text:
-
-#             result = analyze_resume(text)
-
-#             resume.raw_text = text
-#             resume.ats_score = result["ats_score"]
-#             resume.detected_skills = ", ".join(result["detected_skills"])
-#             resume.experience_years = result["experience_years"]
-#             resume.education_level = result["education_level"]
-#             resume.recommendations = result["recommendations"]
-
-#             # Compute missing skills
-#             req_pool = set()
-
-#             for j in Job.objects.filter(status="active"):
-#                 for s in j.skills_list():
-#                     req_pool.add(s.lower())
-
-#             user_set = {
-#                 s.lower() for s in result["detected_skills"]
-#             }
-
-#             resume.missing_skills = ", ".join(
-#                 sorted(req_pool - user_set)
-#             )
-
-#             resume.save()
-
-#             # Profile completion
-#             request.user.profile_completion = min(
-#                 100,
-#                 max(request.user.profile_completion, 80)
-#             )
-
-#             request.user.save(
-#                 update_fields=["profile_completion"]
-#             )
-
-#             Notification.objects.create(
-#                 user=request.user,
-#                 message=f"Resume analyzed — ATS score {resume.ats_score}%"
-#             )
-
-#             messages.success(
-#                 request,
-#                 f"Resume analyzed! ATS score: {resume.ats_score}%"
-#             )
-
-#             return redirect("student_dashboard")
-
-#         # If only file uploaded
-#           # File upload only
-#         elif resume_file:
-
-#                 resume.save()
-
-#         Notification.objects.create(
-#             user=request.user,
-#             message="Resume file uploaded successfully"
-#          )
-
-#         messages.success(
-#               request,
-#               "Resume file uploaded successfully!"
-#                  )
-
-#         return redirect("student_resume")
-
-#         messages.error(
-#             request,
-#             "Please paste resume text or upload resume file."
-#         )
-
-#     return render(
-#         request,
-#         "student_resume.html",
-#         {"resume": resume}
-#     )
-
 @login_required(login_url="/api/login/")
 def student_jobs(request):
     if not _require_role(request.user, "student"):
@@ -430,27 +328,19 @@ def get_company_profile(user):
     profile, _ = CompanyProfile.objects.get_or_create(user=user)
     return profile
 
+
 @login_required(login_url="/api/login/")
 def company_dashboard(request):
     if not _require_role(request.user, "company"):
         return HttpResponseForbidden("Company access only.")
+
     profile = get_company_profile(request.user)
-    jobs = profile.jobs.annotate(
-        applicants=Count("applications", distinct=True),
-        shortlisted=Count("applications", filter=Q(applications__status__in=["shortlisted", "selected"]), distinct=True),
-    ).order_by("-created_at")
 
-    shortlisted_apps = JobApplication.objects.filter(
-        job__company=profile, status__in=["shortlisted", "selected"]
-    ).select_related("user", "job").order_by("-match_score")[:10]
-
+    # CLEAN DASHBOARD → NO JOBS / NO COUNTS
     context = {
-        "profile": profile,
-        "jobs": jobs,
-        "shortlisted": shortlisted_apps,
-        "total_active": jobs.filter(status="active").count(),
-        "total_applicants": JobApplication.objects.filter(job__company=profile).count(),
+        "profile": profile
     }
+
     return render(request, "company_dashboard.html", context)
 
 
@@ -458,7 +348,9 @@ def company_dashboard(request):
 def job_create(request):
     if not _require_role(request.user, "company"):
         return HttpResponseForbidden()
+
     profile = get_company_profile(request.user)
+
     if request.method == "POST":
         title = request.POST.get("title", "").strip()
         description = request.POST.get("description", "").strip()
@@ -466,18 +358,25 @@ def job_create(request):
         salary = request.POST.get("salary", "").strip()
         location = request.POST.get("location", "").strip()
         experience = request.POST.get("experience_required", "0-2 years").strip()
+
         if not title or not skills:
-            messages.error(request, "Title and required skills are mandatory.")
+            messages.error(request, "Title and skills required.")
             return render(request, "job_form.html")
-        job = Job.objects.create(
-            company=profile, title=title, description=description,
-            requirements_skills=skills, salary=salary, location=location,
-            experience_required=experience, status="active",
+
+        Job.objects.create(
+            company=profile,
+            title=title,
+            description=description,
+            requirements_skills=skills,
+            salary=salary,
+            location=location,
+            experience_required=experience,
+            status="active",
         )
-        profile.posted_jobs_count = profile.jobs.count()
-        profile.save(update_fields=["posted_jobs_count"])
-        messages.success(request, f"Job '{job.title}' posted successfully!")
+
+        messages.success(request, "Job posted successfully!")
         return redirect("company_dashboard")
+
     return render(request, "job_form.html")
 
 
@@ -485,58 +384,211 @@ def job_create(request):
 def job_close(request, job_id):
     if not _require_role(request.user, "company"):
         return HttpResponseForbidden()
+
     job = get_object_or_404(Job, id=job_id, company__user=request.user)
+
     job.status = "closed" if job.status == "active" else "active"
     job.save(update_fields=["status"])
-    messages.success(request, f"Job '{job.title}' is now {job.status}.")
+
+    messages.success(request, "Job status updated.")
     return redirect("company_dashboard")
 
 
+# ---------- APPLICATIONS PAGE ----------
+# @login_required(login_url="/api/login/")
+# def company_applications(request):
+#     if not _require_role(request.user, "company"):
+#         return HttpResponseForbidden()
+
+#     profile = get_company_profile(request.user)
+
+#     apps = JobApplication.objects.filter(
+#         job__company=profile
+#     ).select_related("user", "job").order_by("-match_score")
+
+#     return render(request, "company_applications.html", {
+#         "applications": apps
+#     })
+
+
+# ---------- APPLICATIONS PAGE ----------
+
 @login_required(login_url="/api/login/")
 def company_applications(request):
+
     if not _require_role(request.user, "company"):
         return HttpResponseForbidden()
+
     profile = get_company_profile(request.user)
-    apps = JobApplication.objects.filter(job__company=profile).select_related("user", "job").order_by("-match_score")
-    return render(request, "company_applications.html", {"applications": apps})
+
+    filter_type = request.GET.get("filter")
+
+    applications = JobApplication.objects.filter(
+        job__company=profile
+    ).select_related(
+        "user",
+        "job"
+    )
+
+    # ---------- FILTERS ----------
+
+    if filter_type == "shortlisted":
+
+        applications = applications.filter(
+            status="shortlisted"
+        )
+
+    elif filter_type == "selected":
+
+        applications = applications.filter(
+            status="selected"
+        )
+
+    else:
+
+        applications = applications.filter(
+            status="applied"
+        )
+
+    applications = applications.order_by("-match_score")
+
+    return render(request, "company_applications.html", {
+        "applications": applications,
+        "filter_type": filter_type
+    })
+    
+    
+
+
+# ---------- STATUS UPDATE ----------
 
 
 @login_required(login_url="/api/login/")
 def update_application_status(request, app_id, new_status):
-    if not _require_role(request.user, "company"):
+
+    if not (
+        request.user.role == "admin"
+        or request.user.is_superuser
+    ):
         return HttpResponseForbidden()
-    app = get_object_or_404(JobApplication, id=app_id, job__company__user=request.user)
-    if new_status in {"applied", "shortlisted", "selected", "rejected"}:
+
+    app = get_object_or_404(
+        JobApplication,
+        id=app_id
+    )
+
+    if new_status in {
+        "applied",
+        "shortlisted",
+        "selected",
+        "rejected"
+    }:
+
         app.status = new_status
+
         app.save(update_fields=["status"])
+
         Notification.objects.create(
             user=app.user,
-            message=f"Your application for {app.job.title} was marked as {new_status.title()}",
+            message=f"Your application for {app.job.title} was marked as {new_status.title()}"
         )
-        messages.success(request, f"Application updated to {new_status}.")
-    return redirect("company_dashboard")
+
+        messages.success(
+            request,
+            f"Application updated to {new_status}."
+        )
+
+    return redirect("admin_shortlist")
 
 
+# @login_required(login_url="/api/login/")
+# def update_application_status(request, app_id, new_status):
+#     if not _require_role(request.user, "company"):
+#         return HttpResponseForbidden()
+
+#     app = get_object_or_404(
+#         JobApplication,
+#         id=app_id,
+#         job__company__user=request.user
+#     )
+
+#     allowed = {"applied", "shortlisted", "selected", "rejected"}
+
+#     if new_status in allowed:
+#         app.status = new_status
+#         app.save(update_fields=["status"])
+
+#         messages.success(request, "Status updated.")
+
+#     return redirect("company_applications")
+
+
+# ---------- COMPANY PROFILE ----------
 @login_required(login_url="/api/login/")
 def company_profile_view(request):
     if not _require_role(request.user, "company"):
         return HttpResponseForbidden()
+
     profile = get_company_profile(request.user)
+
     if request.method == "POST":
         profile.company_name = request.POST.get("company_name", profile.company_name)
         profile.industry = request.POST.get("industry", profile.industry)
         profile.website = request.POST.get("website", profile.website)
         profile.location = request.POST.get("location", profile.location)
         profile.description = request.POST.get("description", profile.description)
+
         if request.FILES.get("logo"):
             profile.logo = request.FILES["logo"]
+
         profile.save()
-        messages.success(request, "Profile updated.")
+
+        messages.success(request, "Profile updated successfully.")
         return redirect("company_profile")
+
     return render(request, "company_profile.html", {"profile": profile})
 
 
-# ---------- ADMIN ----------
+@login_required(login_url="/api/login/")
+def shortlisted_students(request):
+
+    if not _require_role(request.user, "company"):
+        return HttpResponseForbidden()
+
+    profile = get_company_profile(request.user)
+
+    applications = JobApplication.objects.filter(
+        job__company=profile,
+        status="shortlisted"
+    ).select_related("user", "job")
+
+    return render(request, "shortlisted_students.html", {
+        "applications": applications
+    })
+
+
+@login_required(login_url="/api/login/")
+def selected_students(request):
+
+    if not _require_role(request.user, "company"):
+        return HttpResponseForbidden()
+
+    profile = get_company_profile(request.user)
+
+    applications = JobApplication.objects.filter(
+        job__company=profile,
+        status="selected"
+    ).select_related("user", "job")
+
+    return render(request, "selected_students.html", {
+        "applications": applications
+    })
+
+
+
+
+# # ---------- ADMIN ----------
+
 @login_required(login_url="/api/login/")
 def admin_dashboard(request):
     if not _require_role(request.user, "admin"):
@@ -549,7 +601,6 @@ def admin_dashboard(request):
         jobs_count=Count("jobs")
     ).order_by("-id")[:5]
 
-    # top ranked candidates across all jobs
     ranked = JobApplication.objects.select_related("user", "job", "job__company").order_by("-match_score")[:10]
 
     context = {
@@ -563,21 +614,42 @@ def admin_dashboard(request):
     return render(request, "admin_dashboard.html", context)
 
 
+# @login_required(login_url="/api/login/")
+# def admin_shortlist(request):
+#     if not _require_role(request.user, "admin"):
+#         return HttpResponseForbidden()
+#     if request.method == "POST":
+#         ids = request.POST.getlist("app_ids")
+#         JobApplication.objects.filter(id__in=ids).update(status="shortlisted")
+#         for app in JobApplication.objects.filter(id__in=ids).select_related("user", "job"):
+#             Notification.objects.create(user=app.user, message=f"You've been shortlisted for {app.job.title}!")
+#         messages.success(request, f"{len(ids)} candidates shortlisted.")
+#         return redirect("admin_dashboard")
+#     apps = JobApplication.objects.select_related("user", "job", "job__company").order_by("-match_score")[:50]
+#     return render(request, "admin_shortlist.html", {"applications": apps})
+
+
+
 @login_required(login_url="/api/login/")
 def admin_shortlist(request):
-    if not _require_role(request.user, "admin"):
+
+    if not (
+        request.user.role == "admin"
+        or request.user.is_superuser
+    ):
         return HttpResponseForbidden()
-    if request.method == "POST":
-        ids = request.POST.getlist("app_ids")
-        JobApplication.objects.filter(id__in=ids).update(status="shortlisted")
-        for app in JobApplication.objects.filter(id__in=ids).select_related("user", "job"):
-            Notification.objects.create(user=app.user, message=f"You've been shortlisted for {app.job.title}!")
-        messages.success(request, f"{len(ids)} candidates shortlisted.")
-        return redirect("admin_dashboard")
-    apps = JobApplication.objects.select_related("user", "job", "job__company").order_by("-match_score")[:50]
-    return render(request, "admin_shortlist.html", {"applications": apps})
 
+    applications = JobApplication.objects.select_related(
+        "user",
+        "job"
+    ).order_by("-match_score")
 
+    return render(request, "admin_shortlist.html", {
+        "applications": applications
+    })
+    
+    
+    
 @login_required(login_url="/api/login/")
 def applications_chart_data(request):
     """Return last 6 months of application counts as JSON for Chart.js."""

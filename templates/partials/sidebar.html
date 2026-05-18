@@ -12,14 +12,44 @@
       <a href="{% url 'student_jobs' %}" class="{% if request.resolver_match.url_name == 'student_jobs' %}active{% endif %}" data-testid="nav-student-jobs"><i class="fa-solid fa-briefcase"></i> Job Matches</a>
       <a href="{% url 'student_applications' %}" class="{% if request.resolver_match.url_name == 'student_applications' %}active{% endif %}" data-testid="nav-student-applications"><i class="fa-solid fa-paper-plane"></i> My Applications</a>
       <a href="{% url 'student_skill_gap' %}" class="{% if request.resolver_match.url_name == 'student_skill_gap' %}active{% endif %}" data-testid="nav-student-skill-gap"><i class="fa-solid fa-chart-line"></i> Skill Gap</a>
-    {% elif user.role == 'company' %}
-      <a href="{% url 'company_dashboard' %}" class="{% if request.resolver_match.url_name == 'company_dashboard' %}active{% endif %}" data-testid="nav-company-dashboard"><i class="fa-solid fa-grip"></i> Dashboard</a>
-      <a href="{% url 'company_dashboard' %}" data-testid="nav-company-jobs"><i class="fa-solid fa-briefcase"></i> Jobs</a>
-      <a href="{% url 'company_applications' %}" class="{% if request.resolver_match.url_name == 'company_applications' %}active{% endif %}" data-testid="nav-company-applications"><i class="fa-solid fa-users"></i> Applications</a>
-      <a href="{% url 'company_applications' %}?filter=shortlisted" data-testid="nav-company-shortlisted"><i class="fa-solid fa-star"></i> Shortlisted</a>
-      <a href="{% url 'company_applications' %}?filter=selected" data-testid="nav-company-selected"><i class="fa-solid fa-circle-check"></i> Selected</a>
-      <a href="{% url 'company_profile' %}" class="{% if request.resolver_match.url_name == 'company_profile' %}active{% endif %}" data-testid="nav-company-profile"><i class="fa-solid fa-building"></i> Company Profile</a>
-    {% elif user.role == 'admin' or user.is_superuser %}
+    
+  
+
+          {% elif user.role == 'company' %}
+
+          <a href="{% url 'company_dashboard' %}"
+             class="{% if request.resolver_match.url_name == 'company_dashboard' %}active{% endif %}">
+             <i class="fa-solid fa-grip"></i> Dashboard
+          </a>
+
+          <a href="{% url 'job_create' %}"
+              class="{% if request.resolver_match.url_name == 'job_create' %}active{% endif %}">
+               <i class="fa-solid fa-briefcase"></i> Post Job
+          </a>
+
+          <a href="{% url 'company_applications' %}"
+             class="{% if request.resolver_match.url_name == 'company_applications' %}active{% endif %}">
+              <i class="fa-solid fa-users"></i> Applications
+          </a>
+
+          <a href="{% url 'shortlisted_students' %}"
+               class="{% if request.resolver_match.url_name == 'shortlisted_students' %}active{% endif %}">
+                <i class="fa-solid fa-star"></i> Shortlisted
+          </a>
+
+          <a href="{% url 'selected_students' %}"
+             class="{% if request.resolver_match.url_name == 'selected_students' %}active{% endif %}">
+             <i class="fa-solid fa-circle-check"></i> Selected
+          </a>
+
+          <a href="{% url 'company_profile' %}"
+              class="{% if request.resolver_match.url_name == 'company_profile' %}active{% endif %}">
+               <i class="fa-solid fa-building"></i> Company Profile
+          </a>
+
+
+    
+      {% elif user.role == 'admin' or user.is_superuser %}
       <a href="{% url 'admin_dashboard' %}" class="{% if request.resolver_match.url_name == 'admin_dashboard' %}active{% endif %}" data-testid="nav-admin-dashboard"><i class="fa-solid fa-grip"></i> Dashboard</a>
       <a href="{% url 'admin_shortlist' %}" class="{% if request.resolver_match.url_name == 'admin_shortlist' %}active{% endif %}" data-testid="nav-admin-shortlist"><i class="fa-solid fa-list-check"></i> Shortlisting</a>
       <a href="/api/django-admin/" data-testid="nav-django-admin"><i class="fa-solid fa-screwdriver-wrench"></i> Django Admin</a>
